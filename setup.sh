@@ -17,5 +17,6 @@ mkdir -p "$W/patches"
 tr -d '\r' < "$P/upstream-v1.0.3-source-integrity.patch" | sed 's/84\.1\.0/84.2.1/g' > "$W/patches/integrity.patch"
 tr -d '\r' < "$P/upstream-v1.0.3-termux.patch" > "$W/patches/termux.patch"
 git apply "$W/patches/integrity.patch" "$W/patches/termux.patch"
+python3 "$P/abi3-link.py"
 git status --short
 grep -n '"version"' pm/lock.json | head -3
