@@ -1,0 +1,38 @@
+name: termux-deb
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Build
+        run: |
+          export W="$RUNNER_TEMP/w" P="$GITHUB_WORKSPACE/patches"
+          bash setup.sh
+          bash build.sh
+      - name: Inspect package
+        run: |
+          mkdir out
+          find "$RUNNER_TEMP/w/src/termux-build/deb" -name '*.deb' -exec cp {} out/ \;
+          for f in out/*.deb; do dpkg-deb --info "$f"; sha256sum "$f"; done | tee out/package-info.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: deb, path: out/, compression-level: 0 }
+  smoke:
+    needs: build
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: deb, path: out }
+      - name: Smoke test in a clean Termux container
+        run: |
+          digest=sha256:c14ffb703abf44f2d3bf7fdffdcc50df7d1454d09c705be190e0342a0b47f303
+          chmod -R a+rX out smoke.sh
+          docker run --rm -v "$PWD/out:/in:ro" -v "$PWD/smoke.sh:/smoke.sh:ro" \
+            "termux/termux-docker@$digest" /data/data/com.termux/files/usr/bin/bash /smoke.sh

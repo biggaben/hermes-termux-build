@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Disposable checkout inside WSL ext4; nothing is installed system-wide.
+set -euo pipefail
+W="${W:-$HOME/hermes-deb-112}"
+mkdir -p "$W" && cd "$W"
+for t in git curl docker python3 jq dpkg-deb node pnpm xz; do
+  printf '%s: %s\n' "$t" "$(command -v $t || echo MISSING)"
+done
+[ -d src ] || git clone -q https://github.com/NousResearch/hermes-agent.git src
+cd src
+git checkout -q v1.1.2
+git reset -q --hard && git clean -qfd
+test "$(git rev-parse HEAD)" = d8778557d325ba4ad5c7da02ec9717c7e7b72e66
+P="${P:-/mnt/c/Users/David/hermes-deb-build/termux-hermes/patches}"
+mkdir -p "$W/patches"
+# v1.1.2 moved setuptools 84.1.0 -> 84.2.1; refresh that pin in the reviewed patch.
+tr -d '\r' < "$P/upstream-v1.0.3-source-integrity.patch" | sed 's/84\.1\.0/84.2.1/g' > "$W/patches/integrity.patch"
+tr -d '\r' < "$P/upstream-v1.0.3-termux.patch" > "$W/patches/termux.patch"
+git apply "$W/patches/integrity.patch" "$W/patches/termux.patch"
+git status --short
+grep -n '"version"' pm/lock.json | head -3
