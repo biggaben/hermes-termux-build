@@ -9,7 +9,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 24 }
+        with: { node-version: 26 }
       - name: Prepare source
         run: |
           export W="$RUNNER_TEMP/w" P="$GITHUB_WORKSPACE/patches"
