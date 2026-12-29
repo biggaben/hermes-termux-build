@@ -20,3 +20,8 @@ git apply "$W/patches/integrity.patch" "$W/patches/termux.patch"
 python3 "$P/abi3-link.py"
 git status --short
 grep -n '"version"' pm/lock.json | head -3
+# Bundle the Anthropic SDK: a first-use install has to compile native packages on the device.
+sed -i 's|--extra termux --export-requirements|--extra termux --extra anthropic --export-requirements|' scripts/termux/termux_build.sh
+sed -i 's|\["termux", "telegram", "cron", "mcp", "acp"\]|["termux", "telegram", "cron", "mcp", "acp", "anthropic"]|' scripts/termux/payload_facts.py
+grep -q -- '--extra anthropic' scripts/termux/termux_build.sh
+grep -q '"acp", "anthropic"' scripts/termux/payload_facts.py

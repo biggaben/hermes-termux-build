@@ -21,8 +21,8 @@ jobs:
             ${{ runner.temp }}/w/src/termux-build/payload/*.json
             ${{ runner.temp }}/w/src/termux-build/payload/*.txt
             ${{ runner.temp }}/w/src/termux-build/payload/SHA256SUMS
-          key: wheelhouse-v1.1.2-abi3-${{ github.run_id }}
-          restore-keys: wheelhouse-v1.1.2-abi3-
+          key: wheelhouse-v1.1.2-anthropic-${{ github.run_id }}
+          restore-keys: wheelhouse-v1.1.2-anthropic-
       - name: Build
         run: |
           export W="$RUNNER_TEMP/w"
@@ -35,7 +35,7 @@ jobs:
             ${{ runner.temp }}/w/src/termux-build/payload/*.json
             ${{ runner.temp }}/w/src/termux-build/payload/*.txt
             ${{ runner.temp }}/w/src/termux-build/payload/SHA256SUMS
-          key: wheelhouse-v1.1.2-abi3-${{ github.run_id }}
+          key: wheelhouse-v1.1.2-anthropic-${{ github.run_id }}
       - name: Inspect package
         run: |
           mkdir out
