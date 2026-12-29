@@ -1,0 +1,18 @@
+name: diag
+on: workflow_dispatch
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diag:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: deb, path: out, run-id: 52431938002, github-token: "${{ github.token }}" }
+      - run: |
+          chmod -R a+rX out diag.sh
+          docker run --rm -v "$PWD/out:/in:ro" -v "$PWD/diag.sh:/diag.sh:ro" \
+            termux/termux-docker@sha256:c14ffb703abf44f2d3bf7fdffdcc50df7d1454d09c705be190e0342a0b47f303 \
+            /data/data/com.termux/files/usr/bin/bash /diag.sh
