@@ -13,6 +13,6 @@ attempt() {
 }
 for t in git clang; do command -v $t || echo "$t missing"; done
 : clean case already diagnosed
-apt-get update >/dev/null 2>&1; apt-get -y -o Dpkg::Options::=--force-confnew upgrade >/dev/null 2>&1; echo "upgrade rc=$?"
-apt-get install -y git clang >/dev/null 2>&1; echo "install rc=$?"; git --version; clang --version | head -1
+apt-get update >/dev/null 2>&1; apt-get -y -o Dpkg::Options::=--force-confnew full-upgrade >/dev/null 2>&1; echo "upgrade rc=$?"
+apt-get install -y openssl git clang >/dev/null 2>&1; echo "install rc=$?"; git --version; clang --version | head -1
 attempt with-git-clang
