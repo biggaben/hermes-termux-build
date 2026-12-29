@@ -10,11 +10,32 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
-      - name: Build
+      - name: Prepare source
         run: |
           export W="$RUNNER_TEMP/w" P="$GITHUB_WORKSPACE/patches"
           bash setup.sh
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ${{ runner.temp }}/w/src/termux-build/payload/wheelhouse
+            ${{ runner.temp }}/w/src/termux-build/payload/*.json
+            ${{ runner.temp }}/w/src/termux-build/payload/*.txt
+            ${{ runner.temp }}/w/src/termux-build/payload/SHA256SUMS
+          key: wheelhouse-v1.1.2-abi3-${{ github.run_id }}
+          restore-keys: wheelhouse-v1.1.2-abi3-
+      - name: Build
+        run: |
+          export W="$RUNNER_TEMP/w"
           bash build.sh
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: |
+            ${{ runner.temp }}/w/src/termux-build/payload/wheelhouse
+            ${{ runner.temp }}/w/src/termux-build/payload/*.json
+            ${{ runner.temp }}/w/src/termux-build/payload/*.txt
+            ${{ runner.temp }}/w/src/termux-build/payload/SHA256SUMS
+          key: wheelhouse-v1.1.2-abi3-${{ github.run_id }}
       - name: Inspect package
         run: |
           mkdir out

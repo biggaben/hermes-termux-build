@@ -16,8 +16,8 @@ command -v jq >/dev/null || {
   chmod +x "$W/bin/jq"
 }
 command -v pnpm >/dev/null || {
-  spec=$(python3 -c 'import json;print(json.load(open("package.json")).get("packageManager","pnpm").split("+")[0])')
-  npm install --silent --prefix "$W/npm" "$spec"
+  ver=$(python3 -c 'import json;print(json.load(open("pm/lock.json"))["packages"]["pnpm"]["version"])')
+  npm install --silent --prefix "$W/npm" "pnpm@$ver"
 }
 node --version; pnpm --version
 
