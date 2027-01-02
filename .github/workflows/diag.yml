@@ -1,5 +1,11 @@
 name: diag
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      build_run_id:
+        description: GitHub Actions run ID containing the Termux deb artifact
+        required: true
+        type: string
 permissions:
   contents: read
   actions: read
@@ -10,7 +16,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: deb, path: out, run-id: 52431938002, github-token: "${{ github.token }}" }
+        with:
+          name: deb
+          path: out
+          run-id: ${{ inputs.build_run_id }}
+          github-token: ${{ github.token }}
       - run: |
           chmod -R a+rX out diag.sh
           docker run --rm -v "$PWD/out:/in:ro" -v "$PWD/diag.sh:/diag.sh:ro" \

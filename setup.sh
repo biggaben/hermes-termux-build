@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # Disposable checkout inside WSL ext4; nothing is installed system-wide.
 set -euo pipefail
-W="${W:-$HOME/hermes-deb-112}"
+W="${W:-$HOME/hermes-deb-113}"
 mkdir -p "$W" && cd "$W"
 for t in git curl docker python3 jq dpkg-deb node pnpm xz; do
   printf '%s: %s\n' "$t" "$(command -v $t || echo MISSING)"
 done
 [ -d src ] || git clone -q https://github.com/NousResearch/hermes-agent.git src
 cd src
-git checkout -q v1.1.2
+git checkout -q v1.1.3
 git reset -q --hard && git clean -qfd
-test "$(git rev-parse HEAD)" = d8778557d325ba4ad5c7da02ec9717c7e7b72e66
+test "$(git rev-parse HEAD)" = 2973acab88a1580343b65a9811748f0c3e14840f
 P="${P:-/mnt/c/Users/David/hermes-deb-build/termux-hermes/patches}"
 mkdir -p "$W/patches"
 # v1.1.2 moved setuptools 84.1.0 -> 84.2.1; refresh that pin in the reviewed patch.

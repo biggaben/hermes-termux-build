@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Hermes v1.1.2 Termux .deb, upstream recipe on an x86-64 host.
+# Hermes v1.1.3 Termux .deb, upstream recipe on an ARM64 or x86-64 host.
 # Host halves are data/JS work; every bionic step runs in --platform linux/arm64 containers.
 set -Eeuo pipefail
-W="${W:-$HOME/hermes-deb-112}"
+W="${W:-$HOME/hermes-deb-113}"
 export DOCKER_CONFIG="${DOCKER_CONFIG:-$HOME/.docker}"
 export HOME="$W/home" HERMES_HOME="$W/home/.hermes"
 export XDG_CACHE_HOME="$W/home/.cache" XDG_DATA_HOME="$W/home/.local/share"
@@ -31,9 +31,9 @@ phase node;     bash scripts/termux/build_node.sh "$P"
 phase runtime;  python3 scripts/termux/stage_runtime_libs.py "$P"
 phase uv;       bash scripts/termux/build_uv.sh "$P"
 phase tools;    for t in npm ffmpeg ripgrep; do bash scripts/termux/termux_pkg_build.sh "$t" "$t" "$P"; done
-phase wheels;   bash scripts/termux/termux_build.sh --repo . --tag v1.1.2 \
-                  --release-commit d8778557d325ba4ad5c7da02ec9717c7e7b72e66 --out "$P"
-phase assemble; python3 scripts/termux/build.py --repo . --tag v1.1.2 \
-                  --release-commit d8778557d325ba4ad5c7da02ec9717c7e7b72e66 \
+phase wheels;   bash scripts/termux/termux_build.sh --repo . --tag v1.1.3 \
+                  --release-commit 2973acab88a1580343b65a9811748f0c3e14840f --out "$P"
+phase assemble; python3 scripts/termux/build.py --repo . --tag v1.1.3 \
+                  --release-commit 2973acab88a1580343b65a9811748f0c3e14840f \
                   --payload "$P" --out "$W/src/termux-build/deb"
 phase DONE

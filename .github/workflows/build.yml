@@ -21,8 +21,8 @@ jobs:
             ${{ runner.temp }}/w/src/termux-build/payload/*.json
             ${{ runner.temp }}/w/src/termux-build/payload/*.txt
             ${{ runner.temp }}/w/src/termux-build/payload/SHA256SUMS
-          key: wheelhouse-v1.1.2-anthropic-${{ github.run_id }}
-          restore-keys: wheelhouse-v1.1.2-anthropic-
+          key: wheelhouse-v1.1.3-anthropic-${{ github.run_id }}
+          restore-keys: wheelhouse-v1.1.3-anthropic-
       - name: Build
         run: |
           export W="$RUNNER_TEMP/w"
@@ -35,12 +35,19 @@ jobs:
             ${{ runner.temp }}/w/src/termux-build/payload/*.json
             ${{ runner.temp }}/w/src/termux-build/payload/*.txt
             ${{ runner.temp }}/w/src/termux-build/payload/SHA256SUMS
-          key: wheelhouse-v1.1.2-anthropic-${{ github.run_id }}
+          key: wheelhouse-v1.1.3-anthropic-${{ github.run_id }}
       - name: Inspect package
         run: |
           mkdir out
           find "$RUNNER_TEMP/w/src/termux-build/deb" -name '*.deb' -exec cp {} out/ \;
-          for f in out/*.deb; do dpkg-deb --info "$f"; sha256sum "$f"; done | tee out/package-info.txt
+          set -- out/*.deb
+          test "$#" -eq 1
+          test "$1" = out/hermes-agent_1.1.3-1_aarch64.deb
+          test "$(dpkg-deb -f "$1" Package)" = hermes-agent
+          test "$(dpkg-deb -f "$1" Version)" = 1.1.3-1
+          test "$(dpkg-deb -f "$1" Architecture)" = aarch64
+          dpkg-deb --info "$1" | tee out/package-info.txt
+          (cd out && sha256sum "${1#out/}") | tee out/SHA256SUMS
       - uses: actions/upload-artifact@v4
         with: { name: deb, path: out/, compression-level: 0 }
   smoke:
