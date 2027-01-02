@@ -1,0 +1,37 @@
+diff --git a/scripts/termux/build_deb.sh b/scripts/termux/build_deb.sh
+--- a/scripts/termux/build_deb.sh
++++ b/scripts/termux/build_deb.sh
+@@ -131,4 +131,10 @@
+     DEB_VERSION="$(python3 "$HERE/deb_version.py" "$TAG")" || fail "version derivation failed for tag $TAG"
+ fi
++if [ -n "${HERMES_TERMUX_DEB_REVISION:-}" ]; then
++    [[ "$HERMES_TERMUX_DEB_REVISION" =~ ^[1-9][0-9]*$ && "$DEB_VERSION" == *-1 ]] ||
++        fail "custom Debian revision requires a tagged build and a positive integer"
++    DEB_VERSION="${DEB_VERSION%-1}-$HERMES_TERMUX_DEB_REVISION"
++fi
+ log "Package version: $DEB_VERSION"
+ OUT_ABS="$(mkdir -p "$OUT" && cd "$OUT" && pwd)"
+@@ -239,4 +244,22 @@
+ cp -a "$PAYLOAD_ABS/runtime-libs" "$PAYLOAD_ABS/app" "$PAYLOAD_ABS/venv" "$PAYLOAD_ABS/pm-runtime" "$DEST/"
+ python3 "$HERE/payload_facts.py" "$DEST" "$PAYLOAD_ABS/.work/build_set.txt" --tui-product "$TUI_PRODUCT"
+-
++
++# Record the already assembled environment using the same interpreter and
++# prefix the generated launcher will use after installation.
++TARGET_ROOT="/$ROOT_IN_DEB/lib/hermes-agent"
++docker run --rm --platform linux/arm64 --network none \
++    -v "$DEST:$TARGET_ROOT:ro" \
++    -v "$HERE/termux-runtime-stamp.py:/tmp/termux-runtime-stamp.py:ro" \
++    -e TARGET_ROOT="$TARGET_ROOT" "$IMAGE" bash -c '
++        set -eu
++        export PREFIX=/data/data/com.termux/files/usr
++        export PYTHONPATH="$TARGET_ROOT/app" PYTHONDONTWRITEBYTECODE=1
++        export HERMES_RUNTIME_DIR="$TARGET_ROOT/tools"
++        export LD_LIBRARY_PATH="$TARGET_ROOT/tools/node$PREFIX/lib:$TARGET_ROOT/tools/ffmpeg$PREFIX/lib:$TARGET_ROOT/runtime-libs/lib"
++        exec "$TARGET_ROOT/venv/bin/python" /tmp/termux-runtime-stamp.py
++    ' > "$STAGE/runtime-facts.new" || fail "could not stamp the bundled Termux venv"
++test -s "$STAGE/runtime-facts.new" || fail "missing Termux environment stamp"
++chmod 644 "$STAGE/runtime-facts.new"
++mv "$STAGE/runtime-facts.new" "$DEST/tools/facts.json"
++
+ python3 "$HERE/launchers.py" --payload "$DEST" --control "$STAGE/DEBIAN"

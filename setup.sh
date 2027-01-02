@@ -25,3 +25,5 @@ sed -i 's|--extra termux --export-requirements|--extra termux --extra anthropic 
 sed -i 's|\["termux", "telegram", "cron", "mcp", "acp"\]|["termux", "telegram", "cron", "mcp", "acp", "anthropic"]|' scripts/termux/payload_facts.py
 grep -q -- '--extra anthropic' scripts/termux/termux_build.sh
 grep -q '"acp", "anthropic"' scripts/termux/payload_facts.py
+git apply --recount "$P/termux-runtime-stamp.patch"
+install -m 644 "$P/termux-runtime-stamp.py" scripts/termux/termux-runtime-stamp.py

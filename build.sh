@@ -33,7 +33,7 @@ phase uv;       bash scripts/termux/build_uv.sh "$P"
 phase tools;    for t in npm ffmpeg ripgrep; do bash scripts/termux/termux_pkg_build.sh "$t" "$t" "$P"; done
 phase wheels;   bash scripts/termux/termux_build.sh --repo . --tag v1.1.3 \
                   --release-commit 2973acab88a1580343b65a9811748f0c3e14840f --out "$P"
-phase assemble; python3 scripts/termux/build.py --repo . --tag v1.1.3 \
+phase assemble; HERMES_TERMUX_DEB_REVISION=2 python3 scripts/termux/build.py --repo . --tag v1.1.3 \
                   --release-commit 2973acab88a1580343b65a9811748f0c3e14840f \
                   --payload "$P" --out "$W/src/termux-build/deb"
 phase DONE

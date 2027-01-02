@@ -17,6 +17,13 @@ step start
 timeout 300 hermes --version; result $? version
 timeout 300 hermes --help >/dev/null; result $? help
 
+step bundled-environment
+root="$PREFIX/lib/hermes-agent"
+PYTHONPATH="$root/app" HERMES_RUNTIME_DIR="$root/tools" \
+  LD_LIBRARY_PATH="$root/tools/node$PREFIX/lib:$root/tools/ffmpeg$PREFIX/lib:$root/runtime-libs/lib" \
+  "$root/venv/bin/python" /tmp/termux-runtime-stamp.py --check
+result $? bundled-environment-current
+
 step gateway
 export API_SERVER_ENABLED=true API_SERVER_KEY="test-$RANDOM$RANDOM$RANDOM" API_SERVER_PORT=18642
 hermes gateway run > "$PREFIX/tmp/gw.log" 2>&1 &
@@ -37,4 +44,9 @@ ANTHROPIC_API_KEY=sk-ant-api03-invalid-smoke-test timeout 420 hermes chat -q 'Re
 echo "chat rc=$?"
 tail -30 "$PREFIX/tmp/an.log"
 grep -qiE '401|authentication_error|invalid x-api-key' "$PREFIX/tmp/an.log"; result $? anthropic-reached-api
+if grep -qiE 'install out of sync|out of sync with uv.lock' "$PREFIX/tmp/gw.log" "$PREFIX/tmp/an.log"; then
+  result 1 no-runtime-drift-warning
+else
+  result 0 no-runtime-drift-warning
+fi
 exit $rc
